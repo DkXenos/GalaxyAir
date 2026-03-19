@@ -168,26 +168,32 @@ class BluetoothManager: NSObject, ObservableObject, CBCentralManagerDelegate, CB
     
     private func handleIncomingCommand(_ hex: String) {
         // MARK: ⚠️ MAP YOUR COMMANDS HERE ⚠️
+        guard let config = self.config else {
+            print("⚠️ Configuration missing. Cannot map commands.")
+            return
+        }
         
         print("Processing command: \(hex)")
         
-        // Note: These need to be replaced with the actual hex codes you see in logs
-        switch hex {
-        case "REPLACE_WITH_ANC_ON_HEX": // e.g. "01" or "0100"
+        // Normalize hex string to lowercase for comparison
+        let normalizedHex = hex.lowercased()
+        
+        switch normalizedHex {
+        case config.ANC_ON_HEX.lowercased():
             print("Triggering ANC ON")
             runGalaxyBudsCommand(["set_noise_controls", "anc"])
             
-        case "REPLACE_WITH_TRANSPARENCY_HEX": // e.g. "02"
+        case config.ANC_TRANSPARENCY_HEX.lowercased():
             print("Triggering TRANSPARENCY")
             runGalaxyBudsCommand(["set_noise_controls", "ambient"])
             
-        case "REPLACE_WITH_OFF_HEX": // e.g. "00"
+        case config.ANC_OFF_HEX.lowercased():
             print("Triggering OFF")
             runGalaxyBudsCommand(["set_noise_controls", "off"])
             
         default:
             print("Unknown command received: \(hex)")
-            // Fallback for testing: Toggle based on simple presence if needed
+            // Fallback: If you want to debug, uncomment below
             // runGalaxyBudsCommand(["set_noise_controls", "anc"])
         }
     }
@@ -287,8 +293,8 @@ extension Data {
         for _ in 0..<len {
             let j = hexString.index(i, offsetBy: 2)
             let bytes = hexString[i..<j]
-            if var num = UInt8(bytes, radix: 16) {
-                data.append(&num)
+            if let num = UInt8(bytes, radix: 16) {
+                data.append(num)
             } else {
                 return nil
             }
